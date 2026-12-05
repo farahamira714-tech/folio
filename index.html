@@ -15,10 +15,13 @@
       (function () {
         try {
           var s = JSON.parse(localStorage.getItem('folio:v2') || '{}').settings || {};
-          var t = s.theme || 'system';
+          // guide pages remember the edition here when the app has never been opened
+          var t = s.theme || localStorage.getItem('folio:guide-theme') || 'system';
           var night = t === 'night' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
           var root = document.documentElement;
           if (night) root.classList.add('dark');
+          // returning readers go straight to their issue: hide the pre-rendered welcome page
+          if (s.name) root.classList.add('returning');
           root.dataset.colorStyle = s.colorStyle || 'tinted';
           document.querySelector('meta[name="theme-color"]').setAttribute('content', night ? '#141F38' : '#F5F1E8');
         } catch (e) {}

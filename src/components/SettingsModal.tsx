@@ -6,6 +6,7 @@ import { DataSection } from './settings/DataSection';
 import { SubjectsSection } from './settings/SubjectsSection';
 import { AppearanceSection } from './settings/AppearanceSection';
 import { YearSection } from './settings/YearSection';
+import { SharingSection } from './settings/SharingSection';
 
 export function SettingsModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
@@ -30,7 +31,10 @@ export function SettingsModal({ open, onClose }: { open: boolean; onClose: () =>
         <SettingsBlock index="04" title="The Year Issue">
           <YearSection onDone={onClose} />
         </SettingsBlock>
-        <SettingsBlock index="05" title="Data">
+        <SettingsBlock index="05" title="Sharing">
+          <SharingSection />
+        </SettingsBlock>
+        <SettingsBlock index="06" title="Data">
           <DataSection onDone={onClose} />
         </SettingsBlock>
       </div>

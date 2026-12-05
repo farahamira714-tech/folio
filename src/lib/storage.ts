@@ -61,6 +61,7 @@ export function normalize(raw: Partial<AppData>): AppData {
 }
 
 export function loadData(): AppData | null {
+  if (typeof window === 'undefined') return null; // pre-rendering at build time: nothing saved yet
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;

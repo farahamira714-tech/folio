@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Download, RotateCcw, Volume2, VolumeX, X } from 'lucide-react';
+import { Download, RotateCcw, Share2, Volume2, VolumeX, X } from 'lucide-react';
+import { SITE_HOST, YEAR_SHARE_TEXT } from '../config';
+import { shareImage } from '../lib/share';
 import { useStore } from '../hooks/useStore';
 import type { YearStats } from '../lib/types';
 import { computeYearStats, dayLabel, enoughPages, hourLabel, monthLabel, timeComparison } from '../lib/yearIssue';
@@ -499,6 +501,7 @@ function MonthBars({ stats: s }: { stats: YearStats }) {
 /* Share card (drawn at 1080×1920 units; `unit` scales it)           */
 /* ---------------------------------------------------------------- */
 function ShareCard({ stats: s, unit, nodeRef }: { stats: YearStats; unit: number; nodeRef?: React.Ref<HTMLDivElement> }) {
+  const credit = useStore().data.settings.shareCredit;
   const u = (n: number) => `${n * unit}px`;
   const { h } = splitDuration(s.seconds);
   const rows: [string, string][] = [
@@ -510,7 +513,7 @@ function ShareCard({ stats: s, unit, nodeRef }: { stats: YearStats; unit: number
   return (
     <div
       ref={nodeRef}
-      style={{ width: u(1080), height: u(1920), background: THEMES.cobalt.bg, color: CREAM, padding: u(96), display: 'flex', flexDirection: 'column' }}
+      style={{ position: 'relative', width: u(1080), height: u(1920), background: THEMES.cobalt.bg, color: CREAM, padding: u(96), display: 'flex', flexDirection: 'column' }}
     >
       <p style={{ fontFamily: '"Inter Tight", sans-serif', fontSize: u(30), letterSpacing: '0.22em', textTransform: 'uppercase', fontWeight: 500 }}>
         Folio — The Year Issue
@@ -535,20 +538,42 @@ function ShareCard({ stats: s, unit, nodeRef }: { stats: YearStats; unit: number
           ))}
         </div>
       </div>
+      {/* a magazine-style credit, small and quiet; it can be switched off in Settings */}
+      {credit && (
+        <p
+          style={{
+            position: 'absolute',
+            right: u(96),
+            bottom: u(40),
+            fontFamily: '"Inter Tight", sans-serif',
+            fontSize: u(19),
+            fontWeight: 500,
+            letterSpacing: '0.24em',
+            textTransform: 'uppercase',
+            opacity: 0.55,
+          }}
+        >
+          Made with Folio · {SITE_HOST}
+        </p>
+      )}
     </div>
   );
 }
 
 function ShareActions({ stats, onReplay, fg }: { stats: YearStats; onReplay: () => void; fg: string }) {
   const exportRef = useRef<HTMLDivElement>(null);
-  const [busy, setBusy] = useState(false);
+  const credit = useStore().data.settings.shareCredit;
+  const [busy, setBusy] = useState<'download' | 'share' | null>(null);
   const [error, setError] = useState('');
+  const [note, setNote] = useState('');
+  const filename = `folio-year-issue-${stats.year}.png`;
 
-  const download = async () => {
-    if (!exportRef.current) return;
-    setBusy(true);
-    setError('');
-    try {
+  // The PNG is made ahead of time, so a tap on Share opens the share sheet straight away
+  // (phones only allow it right after the tap).
+  const image = useRef<Promise<Blob> | null>(null);
+  const makeImage = useCallback(() => {
+    image.current ??= (async () => {
+      if (!exportRef.current) throw new Error('no card');
       const { toPng } = await import('html-to-image');
       const opts = { width: 1080, height: 1920, pixelRatio: 1, cacheBust: true };
       let url: string;
@@ -558,11 +583,42 @@ function ShareActions({ stats, onReplay, fg }: { stats: YearStats; onReplay: () 
         // fonts from another origin can block embedding: fall back to the system serif
         url = await toPng(exportRef.current, { ...opts, skipFonts: true });
       }
-      await saveFile(`folio-year-issue-${stats.year}.png`, dataUrlToBlob(url));
+      return dataUrlToBlob(url);
+    })();
+    image.current.catch(() => (image.current = null));
+    return image.current;
+  }, []);
+  useEffect(() => {
+    image.current = null; // the credit setting changes the picture
+    const t = window.setTimeout(() => void makeImage().catch(() => undefined), 600);
+    return () => window.clearTimeout(t);
+  }, [makeImage, credit]);
+
+  const download = async () => {
+    setBusy('download');
+    setError('');
+    setNote('');
+    try {
+      await saveFile(filename, await makeImage());
     } catch {
       setError('The image couldn’t be made in this browser.');
     } finally {
-      setBusy(false);
+      setBusy(null);
+    }
+  };
+
+  const share = async () => {
+    setBusy('share');
+    setError('');
+    setNote('');
+    try {
+      const outcome = await shareImage(await makeImage(), filename, YEAR_SHARE_TEXT);
+      if (outcome === 'copied') setNote('Image saved · Link copied');
+      else if (outcome === 'downloaded') setNote(`Image saved · Share it with ${SITE_HOST}`);
+    } catch {
+      setError('The image couldn’t be made in this browser.');
+    } finally {
+      setBusy(null);
     }
   };
 
@@ -571,16 +627,31 @@ function ShareActions({ stats, onReplay, fg }: { stats: YearStats; onReplay: () 
       <div className="absolute inset-x-7 bottom-8 z-10 flex flex-wrap items-center justify-center gap-3">
         <button
           type="button"
-          onClick={download}
-          disabled={busy}
-          className="inline-flex items-center gap-2 px-4 py-2.5 text-[11px] font-medium uppercase tracking-[0.2em] disabled:opacity-60"
+          onClick={share}
+          disabled={!!busy}
+          className="inline-flex min-h-[44px] items-center gap-2 px-4 py-2.5 text-[11px] font-medium uppercase tracking-[0.2em] transition-opacity hover:opacity-90 active:scale-[0.98] disabled:opacity-60"
           style={{ background: fg, color: THEMES.tomato.bg }}
         >
-          <Download {...icon} size={14} /> {busy ? 'Printing…' : 'Download image'}
+          <Share2 {...icon} size={14} /> {busy === 'share' ? 'Preparing…' : 'Share'}
         </button>
-        <button type="button" onClick={onReplay} className="inline-flex items-center gap-2 border border-current px-4 py-2.5 text-[11px] font-medium uppercase tracking-[0.2em]">
+        <button
+          type="button"
+          onClick={download}
+          disabled={!!busy}
+          className="inline-flex min-h-[44px] items-center gap-2 border border-current px-4 py-2.5 text-[11px] font-medium uppercase tracking-[0.2em] transition-opacity hover:opacity-80 active:scale-[0.98] disabled:opacity-60"
+        >
+          <Download {...icon} size={14} /> {busy === 'download' ? 'Printing…' : 'Download image'}
+        </button>
+        <button
+          type="button"
+          onClick={onReplay}
+          className="inline-flex min-h-[44px] items-center gap-2 px-2 py-2.5 text-[11px] font-medium uppercase tracking-[0.2em] underline-offset-4 hover:underline"
+        >
           <RotateCcw {...icon} size={14} /> Replay
         </button>
+        <p aria-live="polite" className="basis-full text-center text-[12px] font-medium uppercase tracking-[0.18em]">
+          {note}
+        </p>
         {error && (
           <p role="alert" className="basis-full text-center text-[12px]">
             {error}

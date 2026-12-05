@@ -295,3 +295,155 @@ html {
 .text-terra {
   color: rgb(var(--terra-text));
 }
+
+/* ------------------------------------------------------------------
+   Guides (pre-rendered pages) and the pre-rendered welcome page
+------------------------------------------------------------------- */
+
+/* Returning readers have an issue to open: the pre-rendered welcome page stays hidden until React takes over */
+.returning [data-prerendered] {
+  display: none;
+}
+
+/* Edition switch on pages without React (state comes from aria-pressed) */
+.edition-btn {
+  position: relative;
+  color: rgb(var(--ink) / 0.7);
+  transition: color 200ms ease;
+}
+.edition-btn:hover,
+.edition-btn[aria-pressed='true'] {
+  color: rgb(var(--ink));
+}
+.edition-btn::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  height: 1px;
+  background: rgb(var(--terra));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 200ms ease;
+}
+.edition-btn[aria-pressed='true']::after {
+  transform: scaleX(1);
+}
+
+/* The article column: readable measure, numbered sections, a drop cap and pull-quotes */
+.guide-prose {
+  max-width: 68ch;
+  font-size: 17px;
+  line-height: 1.72;
+  color: rgb(var(--ink) / 0.92);
+}
+.guide-prose > * + * {
+  margin-top: 1.15em;
+}
+.guide-prose > p:first-child::first-letter {
+  float: left;
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: 5.4em;
+  line-height: 0.8;
+  padding: 0.06em 0.1em 0 0;
+  color: rgb(var(--terra));
+}
+.guide-prose h2 {
+  margin-top: 2.6em;
+  padding-top: 1.1em;
+  border-top: 1px solid rgb(var(--ink));
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(30px, 3.4vw, 40px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: rgb(var(--ink));
+  scroll-margin-top: 24px;
+  text-wrap: balance;
+}
+.guide-prose .guide-num {
+  display: block;
+  margin-bottom: 0.7em;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: rgb(var(--terra-text));
+}
+.guide-prose h3 {
+  margin-top: 2em;
+  font-weight: 600;
+  font-size: 17px;
+}
+.guide-prose strong {
+  font-weight: 600;
+  color: rgb(var(--ink));
+}
+.guide-prose a {
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--ink) / 0.3);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 200ms ease;
+}
+.guide-prose a:hover {
+  text-decoration-color: rgb(var(--terra));
+}
+.guide-prose ul,
+.guide-prose ol {
+  padding-left: 1.3em;
+}
+.guide-prose ul {
+  list-style: none;
+  padding-left: 0;
+}
+.guide-prose ul > li {
+  position: relative;
+  padding-left: 1.4em;
+}
+.guide-prose ul > li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.82em;
+  width: 0.7em;
+  height: 1px;
+  background: rgb(var(--terra));
+}
+.guide-prose ol {
+  list-style: decimal;
+}
+.guide-prose ol > li::marker {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.8em;
+  color: rgb(var(--terra-text));
+}
+.guide-prose li + li {
+  margin-top: 0.45em;
+}
+/* Pull-quote: set large in the serif, ruled above and below; hangs left on wide screens */
+.guide-prose .pull-quote {
+  margin: 2.2em 0;
+  padding: 0.9em 0;
+  border-top: 1px solid rgb(var(--ink));
+  border-bottom: 1px solid rgb(var(--ink));
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-size: clamp(26px, 3vw, 34px);
+  line-height: 1.14;
+  letter-spacing: -0.01em;
+  color: rgb(var(--ink));
+  text-wrap: balance;
+}
+.guide-prose .pull-quote p::before {
+  content: '“';
+  color: rgb(var(--terra));
+}
+.guide-prose .pull-quote p::after {
+  content: '”';
+  color: rgb(var(--terra));
+}
+@media (min-width: 1280px) {
+  .guide-prose .pull-quote {
+    margin-left: -12%;
+  }
+}

@@ -30,6 +30,7 @@ export const DEFAULT_SETTINGS: Settings = {
   backupNudgeDismissedAt: null,
   weeklyBannerDismissed: null,
   yearBannerDismissed: null,
+  shareCredit: true,
 };
 
 /** A completely empty issue: what the app starts with on first launch and after a reset */

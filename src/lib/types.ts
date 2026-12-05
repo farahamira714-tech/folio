@@ -167,6 +167,8 @@ export interface Settings {
   weeklyBannerDismissed: string | null;
   /** year whose Year Issue banner was dismissed */
   yearBannerDismissed: number | null;
+  /** print "Made with Folio · address" on images the reader downloads or shares */
+  shareCredit: boolean;
 }
 
 export interface AppData {

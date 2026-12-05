@@ -6,6 +6,7 @@ import { MONTHS } from './lib/date';
 import { Masthead } from './components/Masthead';
 import { VerticalText } from './components/ui';
 import { Welcome } from './components/Welcome';
+import { Colophon } from './components/Colophon';
 import { ColorMenuProvider } from './components/ColorMenu';
 import { useApplyEdition } from './hooks/useTheme';
 import { SoundProvider } from './hooks/useSound';
@@ -110,21 +111,5 @@ function Issue() {
       <MusicPanel />
       <MiniPlayer />
     </>
-  );
-}
-
-function Colophon() {
-  return (
-    <footer className="grid grid-cols-12 gap-x-6 gap-y-6 border-t border-navy py-10 md:py-14">
-      <p className="display col-span-12 text-[40px] md:col-span-4">
-        Folio<span className="text-terra">.</span>
-      </p>
-      <p className="col-span-12 max-w-sm text-[12px] leading-relaxed text-navy/70 md:col-span-4">
-        Set in Instrument Serif, Inter Tight and JetBrains Mono. Everything you write stays in this browser — nothing leaves the page.
-      </p>
-      <p className="col-span-12 text-[12px] leading-relaxed text-navy/70 md:col-span-4 md:text-right">
-        Name, timer and data options live in <span className="text-navy">Settings</span>, top right.
-      </p>
-    </footer>
   );
 }
