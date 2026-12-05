@@ -27,3 +27,6 @@ Thumbs.db
 # local Claude Code tooling (not part of the app)
 .claude/
 skills-lock.json
+
+.vercel
+.env*

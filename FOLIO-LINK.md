@@ -1,6 +1,10 @@
 # Folio — your link
 
-**Online link:** https://claude.ai/artifact/25CUrpUgKQXEZLySvidfUQ
+**Public link (anyone can open it):** https://folio-mu-mauve.vercel.app
+
+Hosted on Vercel (project `folio`). Everything works there, including the music player and downloads. Code: https://github.com/farahamira714-tech/folio
+
+**Private Claude copy:** https://claude.ai/artifact/25CUrpUgKQXEZLySvidfUQ
 
 Published 5 December 2026 as a Claude artifact. It is private to your Claude account: sign in to claude.ai to open it. To let others open it, use the Share button on that page. Online, the Spotify/YouTube/SoundCloud player cannot load (embedded sites are blocked there); everything else works, and backups and Year Issue images are saved after a confirmation.
 
