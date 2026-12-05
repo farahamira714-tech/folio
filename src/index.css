@@ -1,0 +1,297 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------------------------------------------
+   FOLIO — design system
+   Every colour is a CSS variable (space-separated RGB), one set per edition.
+   Day:   cream #F5F1E8 · paper #FBF8F2 · navy #1B2A4A · terracotta #B5654A · sage #8A9A7B
+   Night: navy #141F38 · surface #1B2A4A · cream ink · terracotta #D08068
+   Secondary text uses ink at 70% in both editions (WCAG AA on small text).
+------------------------------------------------------------------- */
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --bg: 245 241 232;
+    --surface: 251 248 242;
+    --ink: 27 42 74;
+    --terra: 181 101 74;
+    /* terracotta for small text: #9C5539 keeps AA on cream and paper */
+    --terra-text: 156 85 57;
+    --sage: 138 154 123;
+    --shadow: 27 42 74;
+    --grain-opacity: 0.05;
+    /* Untouched copies for coloured items that re-map --ink/--surface locally */
+    --ink-base: var(--ink);
+    --surface-base: var(--surface);
+    /* Item/subject colours (--c-*) are injected from lib/palette.ts */
+  }
+
+  /* Night Edition: the day palette reversed */
+  .dark {
+    color-scheme: dark;
+    --bg: 20 31 56;
+    --surface: 27 42 74;
+    --ink: 245 241 232;
+    --terra: 208 128 104;
+    --terra-text: 208 128 104;
+    --sage: 169 184 154;
+    --shadow: 4 8 18;
+    --grain-opacity: 0.035;
+  }
+
+  html {
+    background: rgb(var(--bg));
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-cream font-sans text-navy antialiased;
+    font-size: 14px;
+    line-height: 1.5;
+    text-rendering: optimizeLegibility;
+  }
+  /* Smooth 300ms change of colours when switching editions (class added briefly) */
+  html.theme-switching,
+  html.theme-switching *,
+  html.theme-switching *::before,
+  html.theme-switching *::after {
+    transition: background-color 300ms ease, border-color 300ms ease, color 300ms ease, fill 300ms ease, stroke 300ms ease !important;
+  }
+  /* Paper grain: very light SVG noise, fixed over the page; subtler at night */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 70;
+    opacity: var(--grain-opacity);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1 0'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>");
+    mix-blend-mode: multiply;
+  }
+  .dark body::before {
+    mix-blend-mode: screen;
+  }
+  ::selection {
+    background: rgb(var(--terra) / 0.25);
+  }
+  em {
+    font-style: italic;
+  }
+  :focus-visible {
+    outline: 1.5px solid rgb(var(--terra));
+    outline-offset: 3px;
+    border-radius: 1px;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: rgb(var(--ink) / 0.55);
+  }
+  select option {
+    background: rgb(var(--surface));
+    color: rgb(var(--ink));
+  }
+  input[type='date'],
+  input[type='time'] {
+    color-scheme: inherit;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Tiny uppercase label — 11px, generous tracking */
+  .label {
+    @apply font-sans text-[11px] font-medium uppercase leading-none tracking-[0.2em] text-navy/70;
+  }
+  .num {
+    @apply font-mono tabular-nums;
+    font-feature-settings: 'tnum' 1, 'zero' 0;
+  }
+  /* Display serif: large and tight */
+  .display {
+    @apply font-serif font-normal leading-[0.88] tracking-[-0.025em];
+  }
+  .card {
+    @apply border border-hair bg-paper;
+  }
+  .lift {
+    @apply transition-[transform,box-shadow] duration-200 ease-out;
+  }
+  .lift:hover {
+    transform: translateY(-2px);
+    @apply shadow-lift;
+  }
+  /* Thin strike-through that draws across the text */
+  .strike {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 0 58%;
+    background-size: 0% 1px;
+    transition: background-size 220ms ease, color 200ms ease;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .strike[data-done='true'] {
+    background-size: 100% 1px;
+    color: rgb(var(--ink) / 0.55);
+  }
+  /* Underline-only form fields */
+  .field {
+    @apply w-full rounded-none border-0 border-b border-navy/30 bg-transparent px-0 py-2 text-[15px] text-navy transition-colors duration-200;
+  }
+  .field:hover {
+    @apply border-navy/60;
+  }
+  .field:focus,
+  .field:focus-visible {
+    outline: none;
+    border-bottom-color: rgb(var(--terra));
+    box-shadow: 0 1px 0 0 rgb(var(--terra));
+  }
+  /* Text buttons */
+  .btn {
+    @apply inline-flex items-center gap-2 border border-navy px-4 py-2.5 text-[11px] font-medium uppercase tracking-[0.2em] text-navy transition-colors duration-200 hover:bg-navy hover:text-cream disabled:pointer-events-none disabled:opacity-40;
+  }
+  .btn-solid {
+    @apply bg-navy text-cream hover:bg-navy/85;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.2em] text-navy/70 transition-colors duration-200 hover:text-navy;
+  }
+  .link-underline {
+    @apply underline decoration-navy/30 decoration-1 underline-offset-4 transition-colors duration-200 hover:decoration-terra;
+  }
+  .vertical {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    white-space: nowrap;
+  }
+
+  /* Coloured items. The element receives --tint/--edge/--text/--bold inline (colorVars) and
+     re-maps the local ink and surface, so every child (secondary text, hairlines, checkboxes)
+     follows the colour without per-component changes. Style comes from html[data-color-style]. */
+  .colored {
+    --ink: var(--text);
+    --surface: var(--tint);
+    background-color: rgb(var(--tint));
+    color: rgb(var(--ink));
+    border-left: 3px solid rgb(var(--edge)) !important;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+  .colored [role='checkbox'][aria-checked='false'] {
+    border-color: rgb(var(--edge));
+  }
+  /* Secondary text on a tint would drop below AA at 70%: use the full text tone instead */
+  .colored .text-navy\/70,
+  .colored .text-navy\/60,
+  .colored .label {
+    color: rgb(var(--ink));
+  }
+  html[data-color-style='outline'] .colored {
+    --ink: var(--ink-base);
+    --surface: var(--surface-base);
+    background-color: rgb(var(--surface-base));
+    border-color: rgb(var(--edge) / 0.6) !important;
+    border-left-color: rgb(var(--edge)) !important;
+  }
+  html[data-color-style='bold'] .colored {
+    --ink: var(--bold-fg);
+    --surface: var(--bold);
+    background-color: rgb(var(--bold));
+    border-color: rgb(var(--bold)) !important;
+  }
+  html[data-color-style='bold'] .colored [role='checkbox'][aria-checked='false'] {
+    border-color: rgb(var(--bold-fg) / 0.7);
+  }
+  /* Habits: colour only the checkmarks and the streak number */
+  .habit-colored [role='checkbox'][aria-checked='true'] {
+    background-color: rgb(var(--bold));
+    border-color: rgb(var(--bold));
+    color: rgb(var(--bold-fg));
+  }
+  .habit-colored [role='checkbox'][aria-checked='false']:not(:disabled) {
+    border-color: rgb(var(--edge));
+  }
+  .habit-streak {
+    color: rgb(var(--text));
+  }
+  /* Small dot in the item's edge colour */
+  .color-dot {
+    background-color: rgb(var(--edge));
+  }
+
+  /* Thin editorial range slider: ink line + small round handle */
+  .range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 16px;
+    background: transparent;
+    cursor: pointer;
+  }
+  .range::-webkit-slider-runnable-track {
+    height: 1px;
+    background: linear-gradient(rgb(var(--ink)), rgb(var(--ink))) 0 / var(--fill, 50%) 100% no-repeat, rgb(var(--ink) / 0.2);
+  }
+  .range::-moz-range-track {
+    height: 1px;
+    background: rgb(var(--ink) / 0.2);
+  }
+  .range::-moz-range-progress {
+    height: 1px;
+    background: rgb(var(--ink));
+  }
+  .range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 11px;
+    height: 11px;
+    margin-top: -5px;
+    border-radius: 999px;
+    background: rgb(var(--ink));
+    border: 2px solid rgb(var(--bg));
+    transition: transform 150ms ease;
+  }
+  .range::-moz-range-thumb {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    background: rgb(var(--ink));
+    border: 2px solid rgb(var(--bg));
+  }
+  .range:hover::-webkit-slider-thumb {
+    transform: scale(1.25);
+  }
+  .range:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+}
+
+@layer utilities {
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--ink) / 0.25) transparent;
+  }
+}
+
+html {
+  scrollbar-color: rgb(var(--ink) / 0.25) rgb(var(--bg));
+}
+
+/* Terracotta as text uses the AA-safe tone; lines, fills and borders keep the brand terracotta */
+.text-terra {
+  color: rgb(var(--terra-text));
+}
