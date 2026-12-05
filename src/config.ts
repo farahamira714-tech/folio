@@ -11,7 +11,7 @@ export const SITE_URL = 'https://folio-mu-mauve.vercel.app';
  * Search Console gives you a tag like <meta name="google-site-verification" content="AbC123…" />.
  * Paste only the part inside content="…" between the quotes below, then commit and push.
  */
-export const GOOGLE_SITE_VERIFICATION = '1N11u2Wr840PZFqaA';
+export const GOOGLE_SITE_VERIFICATION = '1N11u2Wr840PZFqaAi3kSqvNYXCYkmwCxRdqUQdkyEg';
 
 export const SITE_NAME = 'Folio';
 
